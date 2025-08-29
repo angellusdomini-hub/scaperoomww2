@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Escape Room: Missão FEB</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&family=Playfair+Display:wght@700&family=Dancing+Script&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Roboto Mono', monospace;
+        }
+        .document {
+            border-left: 4px solid #a3a3a3;
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+        .hidden {
+            display: none;
+        }
+        .quiz-option:hover {
+            background-color: #374151;
+        }
+        .correct {
+            background-color: #166534 !important;
+            border-color: #22c55e !important;
+        }
+        .incorrect {
+            background-color: #991b1b !important;
+            border-color: #ef4444 !important;
+        }
+        #certificate {
+            background-color: #f5f5dc; /* Cor de pergaminho */
+            color: #3a2d21;
+            border: 10px solid #d4af37; /* Borda dourada */
+            font-family: 'Playfair Display', serif;
+        }
+        .signature {
+            font-family: 'Dancing Script', cursive; /* Fonte cursiva para assinatura */
+            border-top: 1px solid #3a2d21;
+        }
+
+        @media print {
+            /* Oculta todas as outras seções do jogo */
+            body > main > *:not(#certificate) {
+                display: none;
+            }
+
+            /* Garante que o fundo da página não seja impresso como escuro */
+            body {
+                background-color: #FFFFFF !important;
+            }
+            
+            /* Formata o certificado para ocupar a página de impressão */
+            #certificate {
+                display: block !important;
+                position: absolute;
+                top: 20px;
+                left: 20px;
+                right: 20px;
+                bottom: 20px;
+                width: auto;
+                height: auto;
+                box-shadow: none;
+                border-radius: 0;
+                 -webkit-print-color-adjust: exact; /* Força a impressão de cores e imagens de fundo */
+                color-adjust: exact;
+            }
+            
+            /* Oculta os botões na versão impressa */
+            .print-button-container {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-200 min-h-screen flex items-center justify-center p-4">
+
+    <main class="w-full max-w-3xl mx-auto">
+
+        <!-- TELA INICIAL -->
+        <div id="intro" class="text-center space-y-6 p-8 bg-gray-800 rounded-lg shadow-xl">
+            <h1 class="text-3xl md:text-4xl font-bold text-white">Escape Room: Missão FEB</h1>
+            <h2 class="text-2xl text-yellow-400">Edição Definitiva</h2>
+            <div class="mt-4">
+                <input type="text" id="student-name" placeholder="Digite seu nome de combatente" class="w-full p-3 rounded-md bg-gray-700 text-white border border-gray-500 text-center text-lg focus:outline-none focus:ring-2 focus:ring-yellow-500">
+            </div>
+            <div class="mt-4 text-left p-4 bg-gray-700 rounded-md">
+                <p class="text-lg font-semibold mb-2 text-center">Escolha sua Força:</p>
+                <div class="space-y-2">
+                    <label class="block p-3 rounded-md border border-gray-600 cursor-pointer hover:bg-gray-600">
+                        <input type="radio" name="force" value="FEB" class="mr-2" checked> Força Expedicionária Brasileira (FEB)
+                    </label>
+                    <label class="block p-3 rounded-md border border-gray-600 cursor-pointer hover:bg-gray-600">
+                        <input type="radio" name="force" value="FAB" class="mr-2"> Força Aérea Brasileira (FAB)
+                    </label>
+                </div>
+            </div>
+             <p id="error-intro" class="text-red-400 mt-2 hidden">Por favor, digite seu nome para iniciar.</p>
+            <button onclick="startGame()" class="mt-4 px-8 py-3 bg-yellow-600 hover:bg-yellow-700 text-white font-bold rounded-lg shadow-md transition-transform transform hover:scale-105">
+                INICIAR MISSÃO
+            </button>
+        </div>
+
+        <!-- FASES DO ESCAPE ROOM (1 a 10) -->
+        <div id="sala-1" class="hidden space-y-6 p-8 bg-gray-800 rounded-lg shadow-xl">
+            <h2 class="text-2xl font-bold text-yellow-400 border-b-2 border-yellow-500 pb-2">FASE 1: O DILEMA DE VARGAS</h2>
+            <div class="flex flex-col md:flex-row gap-6 mt-4">
+                <!-- Coluna da Esquerda com o conteúdo -->
+                <div class="md:w-2/3 space-y-4">
+                    <p class="text-md"><strong>Cenário:</strong> Gabinete presidencial no Palácio do Catete. A neutralidade do Brasil está por um fio.</p>
+                    <div class="document p-4 rounded-md"><strong>Relatório Interno:</strong> "O regime atual, implementado em 1937, garante ao Presidente controle total sobre as decisões políticas e a imprensa."</div>
+                    <div class="mt-6 pt-6 border-t border-gray-600">
+                        <label for="input-1" class="block text-lg font-semibold">Desafio 1:</label>
+                        <p class="mb-2">Presidente Vargas governava o Brasil sob um regime autoritário. Qual era o nome desse regime?</p>
+                        <input id="input-1" type="text" placeholder="Nome do Regime" class="w-full p-2 rounded-md bg-gray-700 text-white border border-gray-500 focus:outline-none focus:ring-2 focus:ring-yellow-500">
+                        <button onclick="checkAnswer(1)" class="mt-2 w-full md:w-auto px-6 py-2 bg-green-600 hover:bg-green-700 text-white font-bold rounded-md">Enviar</button>
+                        <p id="error-1" class="text-red-400 mt-2 hidden">Incorreto. Foi o regime que durou de 1937 a 1945.</p>
+                    </div>
+                </div>
+                <!-- Coluna da Direita com a Imagem -->
+                <div class="md:w-1/3 flex items-center justify-center">
+                    <img src="a-constituicao-brasileira-1937-foi-concebida-sem-uma-assembleia-constituinte-562682fdb5c98.webp" alt="Capa da Constituição de 1937" class="rounded-lg shadow-md max-h-96 w-auto object-contain">
+                </div>
+            </div>
+        </div>
+
+        <div id="sala-2" class="hidden space-y-6 p-8 bg-gray-800 rounded-lg shadow-xl">
+            <h2 class="text-2xl font-bold text-yellow-400 border-b-2 border-yellow-500 pb-2">FASE 2: A GOTA D'ÁGUA</h2>
+            <div class="flex flex-col md:flex-row gap-6 mt-4">
+                 <!-- Coluna da Esquerda com o conteúdo -->
+                <div class="md:w-2/3 space-y-4">
+                    <p class="text-md"><strong>Cenário:</strong> Escritório de comunicações no Rio. A tarefa é encontrar a data que selou o destino do país.</p>
+                    <div class="document p-4 rounded-md bg-red-900/30 border-red-500">
+                        <strong>Recorte de Jornal (URGENTE):</strong> "Fúria e comoção nacional! Navios mercantes brasileiros são covardemente torpedeados no Oceano Atlântico. O povo clama por uma resposta!"
+                    </div>
+                    <div class="mt-6 pt-6 border-t border-gray-600">
+                        <label for="input-2" class="block text-lg font-semibold">Desafio 2:</label>
+                        <p class="mb-2">Qual a data em que o Brasil declarou guerra à Alemanha e à Itália? Use o formato <strong>DD/MM/AAAA</strong>.</p>
+                        <input id="input-2" type="text" placeholder="DD/MM/AAAA" class="w-full p-2 rounded-md bg-gray-700 text-white border border-gray-500 focus:outline-none focus:ring-2 focus:ring-yellow-500">
+                        <button onclick="checkAnswer(2)" class="mt-2 w-full md:w-auto px-6 py-2 bg-green-600 hover:bg-green-700 text-white font-bold rounded-md">Enviar</button>
+                        <p id="error-2" class="text-red-400 mt-2 hidden">Senha incorreta. A comoção popular foi o estopim.</p>
+                    </div>
+                </div>
+                 <!-- Coluna da Direita com a Imagem -->
+                <div class="md:w-1/3 flex items-center justify-center">
+                    <img src="navio_jornal.JPG" alt="Manchete de jornal sobre navio torpedeado" class="rounded-lg shadow-md max-h-96 w-auto object-contain">
+                </div>
+            </div>
+        </div>
+
+        <div id="sala-3" class="hidden space-y-6 p-8 bg-gray-800 rounded-lg shadow-xl">
+            <h2 class="text-2xl font-bold text-yellow-400 border-b-2 border-yellow-500 pb-2">FASE 3: A ALIANÇA ESTRATÉGICA</h2>
+            <div class="flex flex-col md:flex-row gap-6 mt-4">
+                <!-- Coluna da Esquerda com o conteúdo -->
+                <div class="md:w-2/3 space-y-4">
+                    <p class="text-md"><strong>Cenário:</strong> Base militar no Nordeste. A cooperação com os EUA é intensa.</p>
+                    <div class="document p-4 rounded-md">
+                        <p><strong>Fotografia:</strong> Encontro histórico entre Vargas e Roosevelt selou a criação da FEB.</p>
+                    </div>
+                    <div class="mt-6 pt-6 border-t border-gray-600">
+                        <label for="input-3" class="block text-lg font-semibold">Desafio 3:</label>
+                        <p class="mb-2">O encontro ocorreu a bordo de um navio no <strong>rio</strong> que banha a capital do Rio Grande do Norte. O nome desse rio é a chave.</p>
+                        <input id="input-3" type="text" placeholder="Nome do Rio" class="w-full p-2 rounded-md bg-gray-700 text-white border border-gray-500 focus:outline-none focus:ring-2 focus:ring-yellow-500">
+                        <button onclick="checkAnswer(3)" class="mt-2 w-full md:w-auto px-6 py-2 bg-green-600 hover:bg-green-700 text-white font-bold rounded-md">Enviar</button>
+                        <p id="error-3" class="text-red-400 mt-2 hidden">Chave incorreta. Consulte o material sobre o encontro.</p>
+                    </div>
+                </div>
+                <!-- Coluna da Direita com a Imagem -->
+                <div class="md:w-1/3 flex items-center justify-center">
+                    <img src="Encontro-Vargas-e-Roosevelt-Marinha-dos-EUA.jpg" alt="Foto de Vargas e Roosevelt" class="rounded-lg shadow-md max-h-96 w-auto object-contain">
+                </div>
+            </div>
+        </div>
+        
+        <div id="sala-4" class="hidden space-y-6 p-8 bg-gray-800 rounded-lg shadow-xl">
+            <h2 class="text-2xl font-bold text-yellow-400 border-b-2 border-yellow-500 pb-2">FASE 4: QUEM SÃO OS PRACINHAS?</h2>
+            <div class="flex flex-col md:flex-row gap-6 mt-4">
+                <!-- Coluna da Esquerda com o conteúdo -->
+                <div class="md:w-2/3 space-y-4">
+                    <p class="text-md"><strong>Cenário:</strong> Campo de treinamento. Soldados de todo o Brasil se preparam.</p>
+                    <div class="document p-4 rounded-md"><strong>Relatório Oficial:</strong> "O efetivo de ~25 mil combatentes inclui um pequeno, mas vital, contingente de 67 mulheres que atuaram bravamente no teatro de operações."</div>
+                    <div class="mt-6 pt-6 border-t border-gray-600">
+                        <label for="input-4" class="block text-lg font-semibold">Desafio 4:</label>
+                        <p class="mb-2">Um grupo de 67 mulheres atuou na linha de frente, cuidando dos feridos. Qual era a profissão delas?</p>
+                        <input id="input-4" type="text" placeholder="Profissão" class="w-full p-2 rounded-md bg-gray-700 text-white border border-gray-500 focus:outline-none focus:ring-2 focus:ring-yellow-500">
+                        <button onclick="checkAnswer(4)" class="mt-2 w-full md:w-auto px-6 py-2 bg-green-600 hover:bg-green-700 text-white font-bold rounded-md">Enviar</button>
+                        <p id="error-4" class="text-red-400 mt-2 hidden">Incorreto. Eram profissionais da saúde essenciais.</p>
+                    </div>
+                </div>
+                <!-- Coluna da Direita com a Imagem -->
+                <div class="md:w-1/3 flex items-center justify-center">
+                     <img src="enfermeiras6.webp" alt="Enfermeiras da Força Expedicionária Brasileira" class="rounded-lg shadow-md max-h-96 w-auto object-contain">
+                </div>
+            </div>
+        </div>
+
+        <div id="sala-5" class="hidden space-y-6 p-8 bg-gray-800 rounded-lg shadow-xl">
+            <h2 class="text-2xl font-bold text-yellow-400 border-b-2 border-yellow-500 pb-2">FASE 5: A COBRA VAI FUMAR!</h2>
+            <div class="flex flex-col md:flex-row gap-6 mt-4">
+                <!-- Coluna da Esquerda com o conteúdo -->
+                <div class="md:w-2/3 space-y-4">
+                    <p class="text-md"><strong>Cenário:</strong> Escritório de propaganda do exército. Símbolos da FEB estão sendo criados.</p>
+                    <div class="document p-4 rounded-md">
+                        <strong>Recorte de Jornal (Citação):</strong> "É mais fácil uma cobra fumar do que o Brasil entrar na guerra."
+                    </div>
+                    <div class="mt-6 pt-6 border-t border-gray-600">
+                        <label for="input-5" class="block text-lg font-semibold">Desafio 5:</label>
+                        <p class="mb-2">A frase "A cobra está fumando" se tornou sinônimo de que algo, antes improvável, estava prestes a...?</p>
+                        <input id="input-5" type="text" placeholder="Uma palavra" class="w-full p-2 rounded-md bg-gray-700 text-white border border-gray-500 focus:outline-none focus:ring-2 focus:ring-yellow-500">
+                        <button onclick="checkAnswer(5)" class="mt-2 w-full md:w-auto px-6 py-2 bg-green-600 hover:bg-green-700 text-white font-bold rounded-md">Enviar</button>
+                        <p id="error-5" class="text-red-400 mt-2 hidden">Incorreto. A palavra significa 'se realizar', 'ocorrer'.</p>
+                    </div>
+                </div>
+                <!-- Coluna da Direita com a Imagem -->
+                <div class="md:w-1/3 flex items-center justify-center">
+                     <img src="a cobra vai fumar.jpg" alt="Símbolo da FEB - A cobra fumando" class="rounded-lg shadow-md max-h-96 w-auto object-contain">
+                </div>
+            </div>
+        </div>
+
+        <div id="sala-6" class="hidden space-y-6 p-8 bg-gray-800 rounded-lg shadow-xl">
+            <h2 class="text-2xl font-bold text-yellow-400 border-b-2 border-yellow-500 pb-2">FASE 6: MONTE CASTELO</h2>
+            <p class="text-md"><strong>Cenário:</strong> Trincheira fria nas montanhas da Itália.</p>
+            <div class="document p-4 rounded-md"><strong>Mapa Tático:</strong> Um círculo vermelho destaca "Monte Castelo" na região dos Apeninos.</div>
+            <div class="mt-6 pt-6 border-t border-gray-600">
+                <label for="input-6" class="block text-lg font-semibold">Desafio 6:</label>
+                <p class="mb-2">Qual era o nome da <strong>cordilheira</strong> montanhosa na Itália onde ocorreram esses combates?</p>
+                <input id="input-6" type="text" placeholder="Nome da Cordilheira" class="w-full md:w-1/2 p-2 rounded-md bg-gray-700 text-white border border-gray-500 focus:outline-none focus:ring-2 focus:ring-yellow-500">
+                <button onclick="checkAnswer(6)" class="mt-2 md:mt-0 md:ml-2 px-6 py-2 bg-green-600 hover:bg-green-700 text-white font-bold rounded-md">Enviar</button>
+                <p id="error-6" class="text-red-400 mt-2 hidden">Incorreto. É uma famosa cadeia de montanhas que corta a Itália.</p>
+            </div>
+        </div>
+        
+        <div id="sala-7" class="hidden space-y-6 p-8 bg-gray-800 rounded-lg shadow-xl">
+            <h2 class="text-2xl font-bold text-yellow-400 border-b-2 border-yellow-500 pb-2">FASE 7: A BATALHA POR MONTESE</h2>
+            <p class="text-md"><strong>Cenário:</strong> Posto de comando avançado. Mapas espalhados, rádio chiando.</p>
+            <div class="document p-4 rounded-md"><strong>Diário de Pracinha:</strong> "Abril de 1945. O combate aqui é casa por casa. É a nossa batalha mais sangrenta, mas a vitória está próxima."</div>
+            <div class="mt-6 pt-6 border-t border-gray-600">
+                <label for="input-7" class="block text-lg font-semibold">Desafio 7:</label>
+                <p class="mb-2">Qual cidade italiana, palco de uma das mais sangrentas batalhas para a FEB, foi conquistada em abril de 1945?</p>
+                <input id="input-7" type="text" placeholder="Nome da Cidade" class="w-full md:w-1/2 p-2 rounded-md bg-gray-700 text-white border border-gray-500 focus:outline-none focus:ring-2 focus:ring-yellow-500">
+                <button onclick="checkAnswer(7)" class="mt-2 md:mt-0 md:ml-2 px-6 py-2 bg-green-600 hover:bg-green-700 text-white font-bold rounded-md">Enviar</button>
+                <p id="error-7" class="text-red-400 mt-2 hidden">Incorreto. O nome da fase é a resposta!</p>
+            </div>
+        </div>
+
+        <div id="sala-8" class="hidden space-y-6 p-8 bg-gray-800 rounded-lg shadow-xl">
+            <h2 class="text-2xl font-bold text-yellow-400 border-b-2 border-yellow-500 pb-2">FASE 8: ASAS DA VITÓRIA: FAB EM AÇÃO</h2>
+             <div class="flex flex-col md:flex-row gap-6 mt-4">
+                <!-- Coluna da Esquerda com o conteúdo -->
+                <div class="md:w-2/3 space-y-4">
+                    <p class="text-md"><strong>Cenário:</strong> Hangar da Força Aérea Brasileira na Itália.</p>
+                    <div class="document p-4 rounded-md"><strong>Manual do Piloto:</strong> O lema da Aviação de Caça é "Senta a Pua!".</div>
+                    <div class="mt-6 pt-6 border-t border-gray-600">
+                        <label for="input-8" class="block text-lg font-semibold">Desafio 8:</label>
+                        <p class="mb-2">Um rádio de campanha chia: "Soldado! Para coordenarmos o ataque aéreo, preciso do nosso grito de guerra!"</p>
+                        <input id="input-8" type="text" placeholder="Grito de Guerra" class="w-full p-2 rounded-md bg-gray-700 text-white border border-gray-500 focus:outline-none focus:ring-2 focus:ring-yellow-500">
+                        <button onclick="checkAnswer(8)" class="mt-2 w-full md:w-auto px-6 py-2 bg-green-600 hover:bg-green-700 text-white font-bold rounded-md">Enviar</button>
+                        <p id="error-8" class="text-red-400 mt-2 hidden">Lema incorreto. É uma expressão que significa 'atacar com tudo'.</p>
+                    </div>
+                </div>
+                <!-- Coluna da Direita com a Imagem -->
+                <div class="md:w-1/3 flex items-center justify-center">
+                     <img src="senta-a-pua.jpeg" alt="Símbolo da FAB - Senta a Pua!" class="rounded-lg shadow-md max-h-96 w-auto object-contain">
+                </div>
+            </div>
+        </div>
+
+        <div id="sala-9" class="hidden space-y-6 p-8 bg-gray-800 rounded-lg shadow-xl">
+            <h2 class="text-2xl font-bold text-yellow-400 border-b-2 border-yellow-500 pb-2">FASE 9: O RETORNO DOS HERÓIS</h2>
+            <div class="flex flex-col md:flex-row gap-6 mt-4">
+                <!-- Coluna da Esquerda com o conteúdo -->
+                <div class="md:w-2/3 space-y-4">
+                    <p class="text-md"><strong>Cenário:</strong> Navio chegando ao Rio de Janeiro. Multidões celebram na doca.</p>
+                    <div class="document p-4 rounded-md"><strong>Nota de Rodapé:</strong> "A memória dos pracinhas é preservada em acervos por todo o país, com destaque para o Museu do Expedicionário, em Curitiba."</div>
+                    <div class="mt-6 pt-6 border-t border-gray-600">
+                        <label for="input-9" class="block text-lg font-semibold">Desafio 9:</label>
+                        <p class="mb-2">Qual cidade sedia o principal museu brasileiro dedicado à memória da FEB?</p>
+                        <input id="input-9" type="text" placeholder="Nome da Cidade" class="w-full p-2 rounded-md bg-gray-700 text-white border border-gray-500 focus:outline-none focus:ring-2 focus:ring-yellow-500">
+                        <button onclick="checkAnswer(9)" class="mt-2 w-full md:w-auto px-6 py-2 bg-green-600 hover:bg-green-700 text-white font-bold rounded-md">Enviar</button>
+                        <p id="error-9" class="text-red-400 mt-2 hidden">Incorreto. É a capital do estado do Paraná.</p>
+                    </div>
+                </div>
+                <!-- Coluna da Direita com a Imagem -->
+                <div class="md:w-1/3 flex items-center justify-center">
+                     <img src="museu.jpeg" alt="Museu do Expedicionário em Curitiba" class="rounded-lg shadow-md max-h-96 w-auto object-contain">
+                </div>
+            </div>
+        </div>
+
+        <div id="sala-10" class="hidden space-y-6 p-8 bg-gray-800 rounded-lg shadow-xl">
+            <h2 class="text-2xl font-bold text-yellow-400 border-b-2 border-yellow-500 pb-2">FASE 10: A CONTRADIÇÃO FINAL</h2>
+            <div class="flex flex-col md:flex-row gap-6 mt-4">
+                <!-- Coluna da Esquerda com o conteúdo -->
+                <div class="md:w-2/3 space-y-4">
+                    <p class="text-md"><strong>Cenário:</strong> A guerra terminou. Vitória! Você reflete sobre a realidade brasileira.</p>
+                    <div class="document p-4 rounded-md"><strong>Manchete de Jornal Europeu:</strong> "Heróis brasileiros ajudam a libertar a Itália do fascismo!"</div>
+                    <div class="mt-6 pt-6 border-t border-gray-600">
+                        <label for="input-10" class="block text-lg font-semibold">Desafio Final:</label>
+                        <p class="mb-2">Envie a palavra que resume a **contradição** brasileira: lutamos pela democracia na Europa, enquanto vivíamos sob uma _________ no Brasil.</p>
+                        <input id="input-10" type="text" placeholder="Palavra-Chave" class="w-full p-2 rounded-md bg-gray-700 text-white border border-gray-500 focus:outline-none focus:ring-2 focus:ring-yellow-500">
+                        <button onclick="checkAnswer(10)" class="mt-2 w-full md:w-auto px-6 py-2 bg-green-600 hover:bg-green-700 text-white font-bold rounded-md">Enviar</button>
+                        <p id="error-10" class="text-red-400 mt-2 hidden">Incorreto. Qual era a natureza do regime 'Estado Novo'?</p>
+                    </div>
+                </div>
+                <!-- Coluna da Direita com a Imagem -->
+                <div class="md:w-1/3 flex items-center justify-center">
+                     <img src="jornal guerra.jpeg" alt="Jornal anunciando o fim da guerra" class="rounded-lg shadow-md max-h-96 w-auto object-contain">
+                </div>
+            </div>
+        </div>
+        
+        <!-- QUIZ FINAL -->
+        <div id="quiz" class="hidden space-y-6 p-8 bg-gray-800 rounded-lg shadow-xl">
+            <h2 class="text-2xl font-bold text-yellow-400 border-b-2 border-yellow-500 pb-2">QUIZ FINAL: PROVE SEU CONHECIMENTO</h2>
+            <p>Você completou o treinamento, soldado. Agora, responda a este questionário para consolidar sua missão.</p>
+            <div id="quiz-questions" class="space-y-6"></div>
+            <button onclick="checkQuiz()" class="mt-4 px-8 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg">Verificar Respostas</button>
+            <p id="quiz-result" class="text-xl font-bold mt-4 hidden"></p>
+        </div>
+
+        <!-- TELA DE FALHA NO QUIZ -->
+        <div id="failed" class="hidden text-center space-y-6 p-8 bg-gray-800 rounded-lg shadow-xl">
+            <h1 class="text-3xl md:text-4xl font-bold text-red-500">MISSÃO FALHOU</h1>
+            <p class="text-lg">
+                Soldado, seu conhecimento ainda não é suficiente. Você obteve <span id="final-score-failed" class="font-bold"></span> de 10 acertos, mas precisa de <strong>pelo menos 7</strong> para ser condecorado.
+            </p>
+            <p class="text-md">Estude os relatórios novamente e reforce sua posição. A nação conta com você para não esquecer nossa história.</p>
+            <button onclick="retryQuiz()" class="mt-4 px-8 py-3 bg-yellow-600 hover:bg-yellow-700 text-white font-bold rounded-lg">Tentar Quiz Novamente</button>
+        </div>
+
+        <!-- TELA DO CERTIFICADO -->
+        <div id="certificate" class="hidden text-center space-y-4 p-8 rounded-lg shadow-xl">
+            <h1 id="certificate-title" class="text-3xl md:text-4xl font-bold">Certificado de Bravo Expedicionário</h1>
+            <p class="text-lg pt-4">A República dos Estados Unidos do Brasil confere a</p>
+            <p id="certificate-name" class="text-2xl font-bold text-red-800 tracking-wider"></p>
+            <p id="certificate-force-text" class="text-lg">este certificado por sua inestimável bravura e serviços prestados à Pátria e à causa da liberdade, durante a vitoriosa Campanha na Itália, junto à Força Expedicionária Brasileira.</p>
+            
+            <div class="my-6 flex justify-center">
+                <img id="certificate-image" src="" alt="Símbolo da Força" class="h-40 w-auto">
+            </div>
+            
+            <p class="pt-2">Rio de Janeiro, 8 de Maio de 1945.</p>
+            <div class="flex justify-around mt-8 pt-4">
+                <div class="w-1/2 text-center">
+                    <p class="signature text-xl">Getúlio Vargas</p>
+                    <p class="text-sm">Presidente da República</p>
+                </div>
+                <div class="w-1/2 text-center">
+                    <p class="signature text-xl">Eurico Gaspar Dutra</p>
+                    <p class="text-sm">Ministro da Guerra</p>
+                </div>
+            </div>
+            <div class="print-button-container mt-8 flex justify-center gap-4">
+                <button onclick="window.print()" class="px-8 py-3 bg-green-700 hover:bg-green-800 text-white font-bold rounded-lg shadow-md transition-transform transform hover:scale-105" style="font-family: 'Roboto Mono', monospace;">
+                    Imprimir Certificado
+                </button>
+                <button onclick="location.reload()" class="px-8 py-3 bg-blue-800 hover:bg-blue-900 text-white font-bold rounded-lg shadow-md transition-transform transform hover:scale-105" style="font-family: 'Roboto Mono', monospace;">
+                    Jogar Novamente
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        let studentName = "";
+        let studentForce = "FEB";
+
+        const correctAnswers = {
+            1: "estadonovo", 2: "22/08/1942", 3: "potengi", 4: "enfermeiras",
+            5: "acontecer", 6: "apeninos", 7: "montese", 8: "sentaapua",
+            9: "curitiba", 10: "ditadura"
+        };
+
+        const quizData = [
+            { q: "Por que o Brasil adotou uma postura de neutralidade no início da Segunda Guerra Mundial?", o: ["Devido a um pacto militar com a Argentina.", "Para negociar vantagens econômicas com ambos os lados, focando na industrialização.", "Porque a população brasileira era contra qualquer conflito armado.", "Seguindo uma ordem direta da Liga das Nações."], a: 1 },
+            { q: "Qual foi uma consequência cultural direta da 'Política da Boa Vizinhança' dos EUA no Brasil?", o: ["A popularização do Samba nos EUA.", "A criação do personagem Zé Carioca para simbolizar a amizade Brasil-EUA.", "A obrigatoriedade do ensino de inglês nas escolas.", "A visita do presidente Roosevelt ao Carnaval do Rio."], a: 1 },
+            { q: "Qual das opções melhor descreve a situação política interna do Brasil ao declarar guerra às potências do Eixo?", o: ["A decisão foi tomada democraticamente após extenso debate no Congresso.", "Vargas declarou guerra contra a vontade dos militares, que simpatizavam com o Eixo.", "A declaração de guerra a regimes autoritários foi feita por um governo igualmente autoritário.", "Os EUA forçaram o Brasil a entrar na guerra através de ameaças de embargo econômico."], a: 2 },
+            { q: "Qual foi o resultado industrial mais significativo para o Brasil a partir dos acordos de cooperação com os Estados Unidos?", o: ["A construção do primeiro reator nuclear em Angra dos Reis.", "A criação da EMBRAER para fabricação de aeronaves.", "O financiamento para a Companhia Siderúrgica Nacional (CSN).", "O estabelecimento da Zona Franca de Manaus."], a: 2 },
+            { q: "O perfil dos 'pracinhas' (maioria pobre e com baixa escolaridade) revela o quê sobre a sociedade brasileira da época?", o: ["Que o exército era uma instituição de elite.", "Que o esforço de guerra foi sustentado majoritariamente pelas classes populares.", "Que havia um alto número de voluntários estrangeiros no exército.", "Que as mulheres foram recrutadas em massa para o combate direto."], a: 1 },
+            { q: "Sobre a campanha da FEB na Itália, qual das seguintes afirmações é FALSA?", o: ["A FEB foi integrada ao 5º Exército dos EUA.", "Esteve em combate por aproximadamente 239 dias.", "Sofreram mais de 5.000 mortos, uma das maiores taxas de baixas dos Aliados.", "Foram responsáveis pela captura de mais de 20.000 soldados inimigos."], a: 2 },
+            { q: "O lema 'Senta a Pua!' está associado a qual ramo das Forças Armadas brasileiras?", o: ["À divisão de submarinos da Marinha.", "Aos comandos de forças especiais do Exército.", "Ao grupo de Aviação de Caça da Força Aérea (FAB).", "Ao corpo de artilharia da FEB."], a: 2 },
+            { q: "Por que o retorno dos veteranos da FEB ao Brasil gerou um constrangimento para o regime do Estado Novo?", o: ["Porque eles exigiam pensões muito altas do governo.", "Porque trouxeram ideais comunistas da Europa.", "Porque a luta deles pela democracia no exterior evidenciava a falta de democracia no Brasil.", "Porque se recusaram a devolver seus armamentos americanos."], a: 2 },
+            { q: "De acordo com a linha do tempo, qual destes eventos ocorreu ANTES da declaração oficial de guerra do Brasil?", o: ["A criação da Força Expedicionária Brasileira (FEB).", "O encontro entre Vargas e Roosevelt em Potengi/RN.", "O desembarque das tropas brasileiras na Itália.", "O rompimento de relações diplomáticas do Brasil com o Eixo."], a: 3 },
+            { q: "A Constituição de 1988, citada no material de apoio, estabelece princípios para as relações internacionais do Brasil. O que isso implica para uma futura declaração de guerra?", o: ["Que o Brasil está constitucionalmente proibido de entrar em qualquer guerra.", "Que uma declaração de guerra exige a ação do Presidente com autorização do Congresso Nacional.", "Que apenas um referendo popular pode decidir sobre a entrada em uma guerra.", "Que o Presidente tem poder único e irrestrito para declarar guerra."], a: 1 }
+        ];
+
+        function normalizeString(str) {
+            return str.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[.,\/#!$%\^&\*;:{}=\-_`~() ]/g,"");
+        }
+
+        function startGame() {
+            const nameInput = document.getElementById('student-name');
+            const errorIntro = document.getElementById('error-intro');
+            if (nameInput.value.trim() === "") {
+                errorIntro.classList.remove('hidden');
+                return;
+            }
+            errorIntro.classList.add('hidden');
+            studentName = nameInput.value;
+            studentForce = document.querySelector('input[name="force"]:checked').value;
+            
+            document.getElementById('intro').classList.add('hidden');
+            document.getElementById('sala-1').classList.remove('hidden');
+        }
+        
+        function generateCertificate() {
+            document.getElementById('certificate-name').textContent = studentName;
+            const certTitle = document.getElementById('certificate-title');
+            const certText = document.getElementById('certificate-force-text');
+            const certImage = document.getElementById('certificate-image');
+
+            if (studentForce === 'FAB') {
+                certTitle.textContent = "Certificado de Bravo Aviador";
+                certText.innerHTML = "este certificado por sua inestimável bravura e serviços prestados à Pátria e à causa da liberdade, durante a vitoriosa Campanha na Itália, junto ao <strong>1º Grupo de Aviação de Caça</strong> da Força Aérea Brasileira.";
+                certImage.src = "im_hist_orig_bolacha3.png";
+                certImage.alt = "Símbolo da Força Aérea Brasileira";
+            } else {
+                certTitle.textContent = "Certificado de Bravo Expedicionário";
+                certText.innerHTML = "este certificado por sua inestimável bravura e serviços prestados à Pátria e à causa da liberdade, durante a vitoriosa Campanha na Itália, junto à <strong>Força Expedicionária Brasileira</strong>.";
+                certImage.src = "feb.png";
+                certImage.alt = "Símbolo da Força Expedicionária Brasileira";
+            }
+        }
+
+        function checkAnswer(roomNumber) {
+            const inputElement = document.getElementById(`input-${roomNumber}`);
+            const errorElement = document.getElementById(`error-${roomNumber}`);
+            const userAnswer = inputElement.value;
+            const normalizedUserAnswer = roomNumber === 2 ? userAnswer.trim() : normalizeString(userAnswer);
+
+            if (normalizedUserAnswer === correctAnswers[roomNumber]) {
+                document.getElementById(`sala-${roomNumber}`).classList.add('hidden');
+                const nextRoom = roomNumber + 1;
+                let nextElement;
+                if (nextRoom > 10) {
+                    nextElement = document.getElementById('quiz');
+                    loadQuiz();
+                } else {
+                    nextElement = document.getElementById(`sala-${nextRoom}`);
+                }
+                if (nextElement) nextElement.classList.remove('hidden');
+            } else {
+                errorElement.classList.remove('hidden');
+                inputElement.value = '';
+                inputElement.focus();
+            }
+        }
+        
+        function loadQuiz() {
+            const quizContainer = document.getElementById('quiz-questions');
+            quizContainer.innerHTML = '';
+            quizData.forEach((item, index) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'question-block';
+                let optionsHtml = '';
+                item.o.forEach((option, oIndex) => {
+                    optionsHtml += `<label class="block p-3 mt-2 rounded-md border border-gray-600 cursor-pointer quiz-option">
+                        <input type="radio" name="question${index}" value="${oIndex}" class="mr-2">${option}
+                    </label>`;
+                });
+                questionDiv.innerHTML = `<p class="font-semibold">${index + 1}. ${item.q}</p>${optionsHtml}`;
+                quizContainer.appendChild(questionDiv);
+            });
+        }
+        
+        function retryQuiz() {
+            document.getElementById('failed').classList.add('hidden');
+            const quizElement = document.getElementById('quiz');
+            loadQuiz();
+            quizElement.classList.remove('hidden');
+            document.getElementById('quiz-result').textContent = '';
+            document.getElementById('quiz-result').classList.add('hidden');
+            document.querySelector('#quiz button').classList.remove('hidden');
+        }
+
+        function checkQuiz() {
+            let score = 0;
+            quizData.forEach((item, index) => {
+                const radios = document.getElementsByName(`question${index}`);
+                const questionBlock = radios[0].closest('.question-block');
+                const labels = questionBlock.querySelectorAll('label');
+
+                radios.forEach((radio, radioIndex) => {
+                    const label = radio.parentElement;
+                    label.classList.remove('correct', 'incorrect');
+                    if(radio.checked){
+                        if(parseInt(radio.value) === item.a){
+                            score++;
+                            label.classList.add('correct');
+                        } else {
+                            label.classList.add('incorrect');
+                        }
+                    }
+                    if(radioIndex === item.a){
+                        label.classList.add('correct');
+                    }
+                    radio.disabled = true;
+                });
+            });
+            
+            const resultElement = document.getElementById('quiz-result');
+            resultElement.textContent = `Sua pontuação: ${score} de 10.`;
+            resultElement.classList.remove('hidden');
+            
+            document.querySelector('#quiz button').classList.add('hidden');
+
+            if (score >= 7) {
+                setTimeout(() => {
+                    document.getElementById('quiz').classList.add('hidden');
+                    generateCertificate();
+                    document.getElementById('certificate').classList.remove('hidden');
+                }, 4000);
+            } else {
+                document.getElementById('final-score-failed').textContent = score;
+                setTimeout(() => {
+                    document.getElementById('quiz').classList.add('hidden');
+                    document.getElementById('failed').classList.remove('hidden');
+                }, 4000);
+            }
+        }
+
+        document.querySelectorAll('input[type="text"]').forEach(input => {
+            input.addEventListener('keypress', function (e) {
+                if (e.key === 'Enter') {
+                    const roomNumber = this.id.split('-')[1];
+                    checkAnswer(parseInt(roomNumber));
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+
